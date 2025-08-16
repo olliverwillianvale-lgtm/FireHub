@@ -1,0 +1,81 @@
+-- 🔥 Fire Hub - Loading + RPName + Hub Oficial 🔥
+
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- GUI de Carregamento
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "FireHubLoading"
+screenGui.ResetOnSpawn = false
+screenGui.IgnoreGuiInset = true
+screenGui.Parent = playerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(1,0,1,0)
+frame.Position = UDim2.new(0,0,0,0)
+frame.AnchorPoint = Vector2.new(0,0)
+frame.BackgroundColor3 = Color3.fromRGB(15,15,15)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+local loadingText = Instance.new("TextLabel")
+loadingText.Size = UDim2.new(0, 400, 0, 50)
+loadingText.AnchorPoint = Vector2.new(0.5,0.5)
+loadingText.Position = UDim2.new(0.5,0,0.5,-50)
+loadingText.BackgroundTransparency = 1
+loadingText.TextColor3 = Color3.fromRGB(255, 100, 0)
+loadingText.TextScaled = true
+loadingText.Font = Enum.Font.GothamBold
+loadingText.Text = "🔥 Fire Hub carregando..."
+loadingText.Parent = frame
+
+-- Círculos animados
+local circleCount = 5
+local circles = {}
+for i = 1, circleCount do
+    local circle = Instance.new("Frame")
+    circle.Size = UDim2.new(0, 20, 0, 20)
+    circle.AnchorPoint = Vector2.new(0.5,0.5)
+    circle.Position = UDim2.new(0.5, (i-3)*30, 0.5, 20)
+    circle.BackgroundColor3 = Color3.fromRGB(255, 100, 0)
+    circle.BorderSizePixel = 0
+    circle.Parent = frame
+    table.insert(circles, circle)
+end
+
+-- Animação dos círculos
+local RunService = game:GetService("RunService")
+local time = 0
+RunService.RenderStepped:Connect(function(dt)
+    time = time + dt*5
+    for i, circle in ipairs(circles) do
+        local offset = (i-1)*0.5
+        local size = 20 + math.sin(time+offset)*10
+        circle.Size = UDim2.new(0, size, 0, size)
+    end
+end)
+
+-- Função para mudar o nome RP
+local function changeRPName(newName)
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+    for _, v in pairs(ReplicatedStorage:GetDescendants()) do
+        if v:IsA("RemoteEvent") then
+            local name = v.Name:lower()
+            if not name:find("kick") and not name:find("dev") and not name:find("ban") then
+                pcall(function()
+                    v:FireServer("RolePlayName", newName)
+                    v:FireServer("SetRPName", newName)
+                    v:FireServer("RPName", newName)
+                end)
+            end
+        end
+    end
+    print("✅ Nome RP alterado para: "..newName)
+end
+
+-- Depois de 4 segundos: muda RPName e abre Fire Hub
+task.delay(4, function()
+    changeRPName("FIRE USER")
+    screenGui:Destroy()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/Baianoscripts/Fire-hub-.beta/refs/heads/main/Main.lua"))()
+end)
